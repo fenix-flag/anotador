@@ -434,10 +434,13 @@ async function importPlays(){const m=UI.match;if(!m)return;const sc=!!m.scout,si
  const P2=x=>{if(!x)return null;const a=x.split(",").map(Number);return a.length===2&&a.every(n=>!isNaN(n))?a:null;};
  const num=x=>{const n=parseFloat(x);return isNaN(n)?null:n;};
  const TM={pase:"pase",corrida:"corr",sack:"sack",falta:"falta","mal centro":"sack","perdida de down":"sack"};
- const A=sc?m.scout.a:"Fenix";let prev=null;const list=[];
+ const A=sc?m.scout.a:"Fenix";let prev=null,prevTD=false;const list=[];
  Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(j=>{const x=by[j],O=x.off,D=x.def,R0=O||D;if(!R0)return;
   const side=sc?(nkey(v(O||D,"equipo"))===nkey(A)?(O?"o":"d"):(O?"d":"o")):(O?"o":"d");
-  const tj=nkey(v(R0,"tipo jugada")),tipo=TM[tj]||tj,pe=v(R0,"down")==="PE"||v(R0,"situacion")==="PE",spot=num(v(R0,"spot"))??5;
+  const tj=nkey(v(R0,"tipo jugada")),tipo=TM[tj]||tj,spot=num(v(R0,"spot"))??5;
+  /* Google borra el "PE" de la columna down (el resto son números): se reconoce el PE por los otros datos o porque viene después de un TD */
+  const pe=v(R0,"down")==="PE"||v(R0,"situacion")==="PE"||(v(R0,"down")===""&&!!tipo&&(prevTD||(O&&(v(O,"pt ext")!==""||!!v(O,"motivo pe")||!!v(O,"jugador p ext")||!!v(O,"pasador pe fallado")||!!v(O,"jugador pe fallado")))));
+  prevTD=!pe&&!!(O?v(O,"td jugador"):v(D,"td rival"));
   const inp=Object.assign(J0(),{tipo,res:tipo==="pase"?(v(R0,"resultado")||"C"):null,pas:null,rec:null,cor:null,def:null,fe:[],rfl:null,rfe:[],dsv:null,dsvR:false,am:0,pt:null,fin:null,ret:null,yd:null,pick:false,pf:false,mc:tj==="mal centro"||tj==="perdida de down",tt:v(R0,"tiempo")||null});
   if(tipo==="corr"){const ini=P2(v(R0,"inicio x,y")),f=P2(v(R0,"fin x,y"));if(ini){inp.pt=ini;inp.fin=f;}else inp.fin=f;}
   else{inp.pt=P2(v(R0,"recep x,y"));inp.fin=P2(v(R0,"fin x,y"));}
