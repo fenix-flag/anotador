@@ -238,7 +238,7 @@ document.addEventListener('focusout',()=>{if(pendingDraw)setTimeout(safeDraw,50)
 const UI={pmode:"sheet",sb:"tv",pick:null,match:null,matchOpen:false,delAsk:null,confirmClear:false,status:"",statusKind:"",per:"1T",dur:20*60,clkEdit:false,peAsk:false,ori:"v",vista:"adelante",t:20*60,run:false,mover:false,edit:null,saved:null,adj:null,pmenu:false,vmenu:false,pan:0,impAsk:false,sv:"banda",perAsk:null,dots:"num",abIco:true,hash:true,lastTipo:"pase",mmode:"fenix",mmsg:"",showAll:false,lastPas:null,lastRec:null,lastCor:null};
 let FREQ={};
 const G0=()=>({side:"o",spot:5,down:1,pe:null,sc:{f:0,r:0},n:0});
-const J0=()=>({mc:false,fxn:0,fc:false,flg:null,yd:null,tipo:UI.lastTipo||"pase",pas:SC()?null:(UI.lastPas||(QBS[0]||null)),cor:SC()?null:(UI.lastCor||null),rec:SC()?null:(UI.lastRec||null),rfl:null,rfe:[],dsv:null,dsvR:false,res:(UI.lastTipo||"pase")==="pase"?"C":null,pt:null,fin:null,def:null,fe:[],am:0,ret:null,pick:false,pf:false,facc:null,fq:null,fj:null,ft:null,fy:null,fd:null,fsp:null,tt:null});
+const J0=()=>({mc:false,fxn:0,fc:false,flg:null,yd:null,tipo:UI.lastTipo||"pase",pas:SC()?null:(UI.lastPas||(QBS[0]||null)),cor:SC()?null:(UI.lastCor||null),rec:SC()?null:(UI.lastRec||null),rfl:null,rfe:[],dsv:null,dsvR:false,res:(UI.lastTipo||"pase")==="pase"?"C":null,pt:null,fin:null,def:null,fe:[],dsx:[],am:0,ret:null,pick:false,pf:false,facc:null,fq:null,fj:null,ft:null,fy:null,fd:null,fsp:null,tt:null});
 let G=G0(),J=J0(),PLAYS=[];
 const yLbl=y=>y<0||y>50?"zona":String(y<=25?Math.round(y):Math.round(50-y));
 const yLblSpot=s=>(s<=25?"propia ":"rival ")+(s<=25?s:50-s);
@@ -352,6 +352,7 @@ function apply(g,j){
   if(an)r["jugada anulada"]=j.tipo;
   def.push(r);
   if(!an&&j.tipo==="pase"&&j.res==="X"&&j.dsv)def.push({Partido:base.Partido,jugada:g.n,tiempo:base.tiempo,down:base.down,spot:base.spot,penales:pen,situacion:pe?"PE":"","pase desviado":j.dsv});
+  if(!an&&!sc&&j.tipo==="pase"&&(j.res==="F"||(j.res==="X"&&j.dsv)))(j.dsx||[]).forEach(n=>def.push({Partido:base.Partido,jugada:g.n,tiempo:base.tiempo,down:base.down,spot:base.spot,penales:pen,situacion:pe?"PE":"","pase desviado":n}));
   if(!an&&(j.tipo==="corr"||(j.tipo==="pase"&&(j.res==="C"||j.res==="F"))))(j.fe||[]).forEach(n=>def.push({Partido:base.Partido,jugada:g.n,tiempo:base.tiempo,down:base.down,spot:base.spot,penales:pen,situacion:pe?"PE":"","flag errado":n}));};
  if(sc){const A=scA(),B=scB(),atk=o?A:B,dfn=o?B:A;buildDef();const nd=def.length;buildOff();
   off.forEach(r=>r.equipo=atk);if(td&&!an&&off[0])off[0].puntos=pe?g.pe:6;def.forEach((r,i)=>r.equipo=i<nd?dfn:atk);
@@ -364,7 +365,7 @@ function apply(g,j){
    else def.push(Object.assign(fmini(x),x.q==="F"?{"faltas realizadas":x.j}:{"faltas recibidas":x.j}));});}
  // texto del listado
  const nmF=sc?scA():"Fenix",nmR=sc?scB():"rival",atkNm=o?scA():scB();
- let txt=j.tipo==="pase"?(j.res==="C"?(o||sc?(j.pas||j.rec?`#${j.pas||"?"} → #${j.rec||"?"}`:"Pase "+(sc?atkNm:"")):"Pase rival")+(gn==null?" completo":` ${gn} yd`):j.res==="X"?`Intercepción${(!o||sc)&&j.def?" #"+j.def:""}${j.dsv?" (desvío #"+j.dsv+")":j.dsvR?" (con desvío)":""}${j.dpx?" · drop #"+j.dpx:""}`:j.res==="D"?`Drop #${j.rec}`:j.res==="F"?`Desvío #${j.def}`+(dsvC(j)?` · siguió${gn==null?"":" "+gn+" yd"}`:"")+(j.flg&&!td?` · flag #${j.flg}`:""):"Incompleto"):j.tipo==="falta"?(j.fq==="A"?"Faltas de ambos":`Falta ${j.fq==="F"?nmF+(j.fj?" #"+j.fj:""):nmR+(sc&&j.fj?" #"+j.fj:"")}${j.ft?" · "+j.ft:""}${fxList(j).length?" + "+fxList(j).length+" más"+(compA(j)?" (compensadas)":""):""}`):j.tipo==="corr"?`Corrida ${o||sc?(j.cor?"#"+j.cor:atkNm):"rival"}${gn==null?"":" "+gn+" yd"}`:`Sack${(o||sc)&&j.pas?" a #"+j.pas:(!o||sc)&&j.def?" por #"+j.def:""}${gn==null?"":" "+gn+" yd"}`;
+ let txt=j.tipo==="pase"?(j.res==="C"?(o||sc?(j.pas||j.rec?`#${j.pas||"?"} → #${j.rec||"?"}`:"Pase "+(sc?atkNm:"")):"Pase rival")+(gn==null?" completo":` ${gn} yd`):j.res==="X"?`Intercepción${(!o||sc)&&j.def?" #"+j.def:""}${j.dsv?" (desvío #"+[j.dsv].concat(!sc&&j.dsx||[]).join(", #")+")":j.dsvR?" (con desvío)":""}${j.dpx?" · drop #"+j.dpx:""}`:j.res==="D"?`Drop #${j.rec}`:j.res==="F"?`Desvío #${(l=>l.length>1?l.slice(0,-1).join(", #")+" y #"+l[l.length-1]:l[0])([j.def].concat(!sc&&j.dsx||[]))}`+(dsvC(j)?` · siguió${gn==null?"":" "+gn+" yd"}`:"")+(j.flg&&!td?` · flag #${j.flg}`:""):"Incompleto"):j.tipo==="falta"?(j.fq==="A"?"Faltas de ambos":`Falta ${j.fq==="F"?nmF+(j.fj?" #"+j.fj:""):nmR+(sc&&j.fj?" #"+j.fj:"")}${j.ft?" · "+j.ft:""}${fxList(j).length?" + "+fxList(j).length+" más"+(compA(j)?" (compensadas)":""):""}`):j.tipo==="corr"?`Corrida ${o||sc?(j.cor?"#"+j.cor:atkNm):"rival"}${gn==null?"":" "+gn+" yd"}`:`Sack${(o||sc)&&j.pas?" a #"+j.pas:(!o||sc)&&j.def?" por #"+j.def:""}${gn==null?"":" "+gn+" yd"}`;
  if((!o||sc)&&!an&&!td&&j.def&&(j.tipo==="corr"||(j.tipo==="pase"&&j.res==="C")))txt=`Flag #${j.def} · ${j.tipo==="corr"?"corrida":"pase"}${gn==null?"":" "+gn+" yd"}`;
  if(j.pf)txt+=compA(j)?" + faltas de ambos":` + falta ${j.fq==="F"?nmF:nmR}${an?" (aceptada)":" (declinada)"}`;
  const rfl2=j.rfl!=null?j.rfl:(sc?null:j.def),rfe2=j.rfe&&j.rfe.length?j.rfe:(sc?[]:(j.fe||[]));
@@ -460,7 +461,7 @@ async function importPlays(){const m=UI.match;if(!m)return;const sc=!!m.scout,si
   const atkTeam=sc?v(O,"equipo"):null;
   x.mini.forEach(mn=>{const fc=v(mn,"flag capturado"),fe=v(mn,"flag errado"),ds=v(mn,"pase desviado");
    const isAtk=sc?nkey(v(mn,"equipo"))===nkey(atkTeam):side==="o";
-   if(isAtk){if(fc)inp.rfl=fc;if(fe)inp.rfe.push(fe);}else{if(fe)inp.fe.push(fe);if(ds)inp.dsv=ds;}});
+   if(isAtk){if(fc)inp.rfl=fc;if(fe)inp.rfe.push(fe);}else{if(fe)inp.fe.push(fe);if(ds){if(inp.res==="X"&&!inp.dsv)inp.dsv=ds;else if(ds!==inp.def&&ds!==inp.dsv)(inp.dsx=inp.dsx||[]).push(ds);}}});
   if(tipo==="corr"||tipo==="sack"||(tipo==="pase"&&inp.res==="C")){if(v(R0,"ubicacion")==="yardas a mano"){const g=O?(num(v(O,"yd de pase"))??num(v(O,"yd corrida"))):num(v(D,"yd rival"));if(g!=null)inp.yd=g;}}
   const tf=v(R0,"tipo falta");
   if(tf||tipo==="falta"){if(tipo!=="falta"){inp.pf=true;inp.facc=v(R0,"falta aceptada")==="falta"?"falta":"jugada";}
@@ -610,13 +611,14 @@ function sheet(){
    if(sc){if(J.res==="I")h+=NUMS("Quién desvió (opcional)","def",DL,true,DT);if(J.res==="X"){h+=NUMS("Quién interceptó (opcional)","def",DL,true,DT);h+=amg("Amagues en la devolución");}if(J.res==="C")h+=flagsDef({list:DL,team:DT,capt:!isTD(J,G)});}}
   else{
    if(J.res==="F"||J.res==="X")h+=NUMS(J.res==="F"?"Quién desvió":"Quién interceptó","def",MIO,true);
+   if(J.res==="F"&&J.def)h+=MULTI("También la tocó (opcional)","dsx",MIO.filter(x=>x[0]!==J.def),true);
    if(J.res==="F"){h+=`<div class="row" style="margin-top:8px"><button class="btn ${J.fc?"on":""}" data-a="fctog">${J.fc?"✓ ":""}La agarró el rival y siguió</button></div>`;
     if(J.fc)h+=ydc();h+=flagsDef({k1:"flg",capt:!isTD(J,G)});}
    if(J.res==="X")h+=amg("Amagues en la devolución");
    if(J.res==="C")h+=ydc();
    if(J.res==="C")h+=flagsDef({capt:!isTD(J,G)});}
   if(J.res==="X"){const pk=G.pe!==null?"Pick 2":"Pick 6",auto=J.ret&&J.ret[1]<0;h+=`<div class="row" style="margin-top:10px"><button class="btn ix ${J.pick||auto?"on":""}" data-a="pick6" ${auto?"disabled style=\"opacity:1\"":""}>${pk}${auto?" · por el mapa":""}</button></div>`;
-   if(sc)h+=NUMS("Hubo desvío antes: quién (opcional)","dsv",DL,true,DT);else if(!o)h+=NUMS("Hubo desvío antes: quién (opcional)","dsv",MIO,true);
+   if(sc)h+=NUMS("Hubo desvío antes: quién (opcional)","dsv",DL,true,DT);else if(!o){h+=NUMS("Hubo desvío antes: quién (opcional)","dsv",MIO,true);if(J.dsv)h+=MULTI("También la tocó antes (opcional)","dsx",MIO.filter(x=>x[0]!==J.dsv&&x[0]!==J.def),true);}
    if(o)h+=flagsDef({lbl:"Quién le sacó el flag al que interceptó (opcional)",capt:!(J.pick||auto),k1:"rfl",k2:"rfe",list:OL,team:AT});}
  }
  if(J.tipo==="corr"){if(o){h+=NUMS("Corre"+(sc?" (opcional)":""),"cor",OL,false,AT);h+=ydc();h+=amg("Amagues");if(sc)h+=flagsDef({list:DL,team:DT,capt:!isTD(J,G)});}else{h+=ydc();h+=flagsDef({capt:!isTD(J,G)});}}
