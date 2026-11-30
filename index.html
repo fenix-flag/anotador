@@ -374,7 +374,11 @@ function apply(g,j){
  const e=endYd(j,g);
  const safety=!an&&!pe&&(j.tipo==="corr"||j.tipo==="sack"||(j.tipo==="pase"&&j.res==="C"))&&e!=null&&e<0;
  const cambia=()=>{g.spot=5;g.down=1;g.side=o?"d":"o";txt+=" · cambia la posesión";};
- if(j.tipo==="falta"||an){g.spot=faltaSpot(j,g);const fd=compA(j)?"rep":j.fd;if(fd==="auto")g.down=1;else if(fd==="pierde"&&g.down!==null)g.down=Math.min(4,g.down+1);tag="FALTA";tc="#FACC15";}
+ if((j.tipo==="falta"||an)&&pe&&!compA(j)&&j.fd==="pierde"){/* falta con pérdida de down en el punto extra: se pierde el intento */
+  tag="PE ✕";tc="var(--err)";txt+=" · pierde el intento de PE";
+  const ro=(sc?off:(o?off:def))[0];if(ro){if(o&&!sc)Object.assign(ro,{"pt ext":0,"motivo pe":"falta"});else{ro.situacion="PE";if(!o&&!sc)ro["pe rival"]=0;}}
+  g.pe=null;cambia();}
+ else if(j.tipo==="falta"||an){g.spot=faltaSpot(j,g);const fd=compA(j)?"rep":j.fd;if(fd==="auto")g.down=1;else if(fd==="pierde"&&g.down!==null)g.down=Math.min(4,g.down+1);tag="FALTA";tc="#FACC15";}
  else if(safety){g.sc[o?"r":"f"]+=2;tag="SAFETY";tc="var(--err)";if((!o||sc)&&def[0])def[0].safety=j.def||"si";cambia();}
  else if(pk&&pe){g.sc[o?"r":"f"]+=2;tag="PICK 2";tc="var(--int)";g.pe=null;cambia();}
  else if(pk){g.sc[o?"r":"f"]+=6;tag="PICK 6";tc="var(--int)";g.side=o?"d":"o";g.pe="?";g.down=1;}
